@@ -3,7 +3,7 @@
 <title>Care Percentage Calculator (Australia)</title>
 <meta name="description" content="Free care percentage calculator for separated parents in Australia. Enter your fortnightly care pattern to see your care %, child support cost percentage, Family Tax Benefit share, and how many nights you are from the next care line.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0f1418);--card:light-dark(#fff,#182027);--ink:light-dark(#142029,#e6edf2);--mut:light-dark(#566572,#a3b1bc);--line:light-dark(#dde3e8,#2a3640);--acc:light-dark(#1d5f8a,#6cb4e4);--deep:#17405e;--sun:#e0a42b;--other:light-dark(#c9d3db,#3a4955);--warn:light-dark(#fff4e0,#2b2214)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0f1418);--card:light-dark(#fff,#182027);--ink:light-dark(#142029,#e6edf2);--mut:light-dark(#566572,#a3b1bc);--line:light-dark(#dde3e8,#2a3640);--acc:light-dark(#1d5f8a,#6cb4e4);--deep:#17405e;--sun:#e0a42b;--other:light-dark(#c9d3db,#3a4955);--warn:light-dark(#fff4e0,#2b2214);--on-acc:light-dark(#fff,#0b1720)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 a{color:var(--acc)}
@@ -19,17 +19,18 @@ h2{font-size:21px;margin:0 0 12px}
 h3{font-size:15px;margin:14px 0 6px;color:var(--mut)}
 label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:14px 0 4px}
 input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
-button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--acc);color:#fff}
-@media(prefers-color-scheme:dark){button{color:#0b1720}}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--acc);color:var(--on-acc)}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .presets{display:flex;flex-wrap:wrap;gap:6px}
 .presets button{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:14px;min-height:38px;padding:6px 10px}
 .wk{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));gap:4px;align-items:center;margin-top:6px}
-.wk span{font-size:13px;color:var(--mut)}
+.wk>span{font-size:13px;color:var(--mut)}
 .wk .dh{text-align:center;font-weight:600}
 .n{padding:0;min-height:44px;background:var(--other);color:var(--ink);font-size:13px;font-weight:600}
-.n[aria-pressed=true]{background:var(--acc);color:#fff}
-@media(prefers-color-scheme:dark){.n[aria-pressed=true]{color:#0b1720}}
+.n[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.ds{display:none}
+@media(max-width:360px){.wk{grid-template-columns:48px repeat(7,minmax(0,1fr))}.dl{display:none}.ds{display:inline}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hint{font-size:13px;color:var(--mut);margin:6px 0 0}
 .big{font-size:56px;font-weight:800;line-height:1;margin:4px 0}
 .big span{font-size:20px;color:var(--mut);font-weight:600}
@@ -73,15 +74,16 @@ footer{max-width:1040px;margin:32px auto 0;font-size:13px;color:var(--mut)}
 <button type="button" data-p="0,1,2,3,4,5,6">Week on, week off</button>
 <button type="button" data-p="">Clear</button>
 </div>
-<div id="grid" aria-label="Nights at your home. Each button is the night of that day."></div>
+<div id="grid" role="group" aria-label="Nights at your home. Each button is the night of that day."></div>
 <p class="hint">Blue = night at your home. Grey = night at the other parent's home. Each box is the night of that day (Friday means Friday night).</p>
 <label for="adj">Holidays: nights a year different from this pattern</label>
-<input id="adj" type="number" inputmode="numeric" step="1" value="0" aria-describedby="adj-h">
+<input id="adj" type="number" step="1" value="0" aria-describedby="adj-h">
 <p class="hint" id="adj-h">Example: if you have the child for 7 extra nights in the summer holidays, enter 7. If you have them 4 fewer nights, enter -4.</p>
 <p class="hint">If your children have different arrangements, work out each child separately. Care is worked out per child.</p>
 </section>
 
-<section class="card" aria-labelledby="out-h" aria-live="polite">
+<section class="card" aria-labelledby="out-h">
+<p class="sr" id="live" aria-live="polite"></p>
 <h2 id="out-h">Your result</h2>
 <div class="big"><b id="pct">0</b><span>% care</span></div>
 <div class="meter" aria-hidden="true"><i id="bar" style="width:0"></i></div>
@@ -104,7 +106,7 @@ footer{max-width:1040px;margin:32px auto 0;font-size:13px;color:var(--mut)}
 <section class="cta" aria-labelledby="cta-h">
 <h2 id="cta-h">Your care can drift away from the order without anyone noticing</h2>
 <p>A few missed or extra nights a month can move you across a care line. If care changes and you report it more than 28 days later, an increase in your care may only count from the day you tell Services Australia.</p>
-<button type="button" id="cta-btn" aria-expanded="false" aria-controls="offer">Track my care nights all year</button>
+<button type="button" id="cta-btn" aria-controls="offer">Track my care nights all year</button>
 <div id="offer" hidden>
 <p class="price" style="margin-top:16px">Founding price: free for 30 days, then A$49 a year. Cancel anytime.</p>
 <ul>
@@ -125,7 +127,7 @@ footer{max-width:1040px;margin:32px auto 0;font-size:13px;color:var(--mut)}
 <li>Rounding: a result above 50% is rounded up to the next whole percent, and a result below 50% is rounded down (Child Support (Assessment) Act 1989, s 54D).</li>
 <li>Child support cost percentage comes from the table in s 55C: below 14% is nil, 14% to under 35% is 24%, 35% to under 48% is 25% plus 2% for each point over 35%, 48% to 52% is 50%, over 52% to 65% is 51% plus 2% for each point over 53%, over 65% to 86% is 76%, over 86% is 100%.</li>
 <li>Family Tax Benefit uses the same care percentage. You get no share below 35%. From 35% the share follows the same steps as above, and over 65% it is 100%. With 14% to under 35% care you may still get Rent Assistance or a Health Care Card.</li>
-<li>If actual care differs from a parenting order or plan, Services Australia may keep using the care in the order for a period (usually 14 weeks, up to 26 weeks for a court order) while the parent with less care takes reasonable action. After that, actual care counts.</li>
+<li>If actual care differs from a parenting order or plan, Services Australia may keep using the care in the order for a period while the parent with less care takes reasonable action: usually 14 weeks for a parenting plan or written agreement, and for a court order until the later of 26 weeks after care changed or 52 weeks after the order started. After that, actual care counts.</li>
 <li>Tell Services Australia within 28 days of a change in care. If you are late, an increase in your care may only apply from the day you tell them.</li>
 </ul>
 <p>Source: <a href="https://www.legislation.gov.au/C2004A03872/latest" rel="noopener">Child Support (Assessment) Act 1989</a>. Check your own case with the <a href="https://www.servicesaustralia.gov.au/child-support-care-percentage-estimator" rel="noopener">Services Australia care percentage estimator</a>.</p>
@@ -154,7 +156,7 @@ const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const nights = new Array(14).fill(false);
 const grid = document.getElementById('grid');
 grid.innerHTML = [0, 1].map(w =>
-  `<div class="wk"><span>Week ${w + 1}</span>${DAYS.map((d, i) => `<button type="button" class="n" data-i="${w * 7 + i}" aria-pressed="false" aria-label="Week ${w + 1} ${d} night">${d}</button>`).join('')}</div>`
+  `<div class="wk"><span>Week ${w + 1}</span>${DAYS.map((d, i) => `<button type="button" class="n" data-i="${w * 7 + i}" aria-pressed="false" aria-label="Week ${w + 1} ${d} night"><span class="dl">${d}</span><span class="ds" aria-hidden="true">${d[0]}</span></button>`).join('')}</div>`
 ).join('');
 
 // s 54D: above 50% round up, below 50% round down.
@@ -187,7 +189,12 @@ function render() {
   const ot = roundCare(100 - year * 100 / 365);
   $('pct').textContent = me;
   $('bar').style.width = `${year * 100 / 365}%`;
-  $('nights').textContent = `${perFortnight} of 14 nights a fortnight, about ${Math.round(year)} nights a year with you.`;
+  // A real year is 26 fortnights plus one day, so it holds a whole number of nights:
+  // lo if the extra day is not a care night, hi if it is.
+  const clamp = y => Math.min(365, Math.max(0, y));
+  const lo = clamp(26 * perFortnight + (perFortnight === 14 ? 1 : 0) + adj);
+  const hi = clamp(26 * perFortnight + (perFortnight > 0 ? 1 : 0) + adj);
+  $('nights').textContent = `${perFortnight} of 14 nights a fortnight, ${lo === hi ? lo : `${lo} to ${hi}`} nights a year with you.`;
   $('c-me').textContent = pctText(me); $('c-ot').textContent = pctText(ot);
   $('l-me').textContent = level(me); $('l-ot').textContent = level(ot);
   $('k-me').textContent = pctText(costPct(me)); $('k-ot').textContent = pctText(costPct(ot));
@@ -198,20 +205,30 @@ function render() {
   // Whole nights to gain or lose before the rounded care % crosses the line.
   const careAt = y => roundCare(y * 100 / 365);
   const steps = test => { for (let k = 1; k <= 366; k++) if (test(k)) return k; return 366; };
+  // Distances count from lo, the smaller whole-night year, so they never overstate your margin.
   const items = [];
   let closeMsg = '';
+  const cLo = careAt(lo), cHi = careAt(hi);
+  if (cLo !== me || cHi !== me) {
+    closeMsg = `A real year has ${lo} or ${hi} nights with you, depending on which night your pattern starts. That is ${cLo}% or ${cHi}% care (${costPct(cLo) === costPct(cHi) ? `child support cost ${costPct(cLo)}% either way` : `child support cost ${costPct(cLo)}% or ${costPct(cHi)}%`}). Check your case with the <a href="https://www.servicesaustralia.gov.au/child-support-care-percentage-estimator" rel="noopener">Services Australia estimator</a>.`;
+  }
   if (below) {
-    const spare = steps(k => careAt(year - k) < below.pct);
-    items.push(`<li><b>${spare} fewer night${spare === 1 ? '' : 's'} a year takes you below ${below.pct}%</b><small>${below.pct}% line is ${below.n} nights. ${below.what}</small></li>`);
-    if (spare <= 7) closeMsg = `Losing just ${spare} night${spare === 1 ? '' : 's'} a year would take you below the ${below.pct}% line. A few missed nights could change your assessment.`;
+    if (cLo < below.pct) {
+      items.push(`<li><b>Right on the ${below.pct}% line</b><small>${below.pct}% line is ${below.n} nights. In some years you may fall just below it. ${below.what}</small></li>`);
+    } else {
+      const spare = steps(k => careAt(lo - k) < below.pct);
+      items.push(`<li><b>${spare} fewer night${spare === 1 ? '' : 's'} a year takes you below ${below.pct}%</b><small>${below.pct}% line is ${below.n} nights. ${below.what}</small></li>`);
+      if (!closeMsg && spare <= 7) closeMsg = `Losing just ${spare} night${spare === 1 ? '' : 's'} a year would take you below the ${below.pct}% line. A few missed nights could change your assessment.`;
+    }
   }
   if (above) {
-    const need = steps(k => careAt(year + k) >= above.pct);
+    const need = steps(k => careAt(lo + k) >= above.pct);
     items.push(`<li><b>${need} more night${need === 1 ? '' : 's'} a year reaches ${above.pct}%</b><small>${above.pct}% line is ${above.n} nights. ${above.what}</small></li>`);
     if (!closeMsg && need <= 7) closeMsg = `You are only ${need} night${need === 1 ? '' : 's'} a year below the ${above.pct}% line.`;
   }
   $('lines').innerHTML = items.join('');
   $('close').innerHTML = closeMsg ? `<p class="close">${closeMsg}</p>` : '';
+  $('live').textContent = `${me}% care. Child support cost ${costPct(me)}%. Family Tax Benefit share ${ftbShare(me)}%.`;
 }
 
 function setPattern(list) {
@@ -236,7 +253,6 @@ $('adj').addEventListener('input', () => { track('calc-use'); render(); });
 
 $('cta-btn').addEventListener('click', () => {
   const offer = $('offer'); offer.hidden = false;
-  $('cta-btn').setAttribute('aria-expanded', 'true');
   track('cta-click');
 });
 const wait = $('wait-btn');
